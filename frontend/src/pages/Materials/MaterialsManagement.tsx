@@ -877,7 +877,8 @@ const MaterialsManagement = () => {
                   <label className="block text-sm font-medium mb-1">Unit Cost (KWD)</label>
                   <input
                     type="number"
-                    step="0.01"
+                    step="0.001"
+                    min="0"
                     value={materialForm.unitCost === 0 ? '' : materialForm.unitCost}
                     onChange={(e) => setMaterialForm({
                       ...materialForm,
@@ -1080,10 +1081,11 @@ const MaterialsManagement = () => {
                       type="number"
                       required
                       min="0"
-                      step="0.01"
+                      step="0.001"
                       value={stockForm.unitCost}
                       onChange={(e) => setStockForm({ ...stockForm, unitCost: parseFloat(e.target.value) || 0 })}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      title="3 decimal places allowed (e.g. 0.195)"
                     />
                   </div>
                 </div>
