@@ -1,9 +1,9 @@
 {
-  "version": "v2.3.4",
+  "version": "v2.3.5",
   "buildDate": "Nov 29, 2026",
-  "buildTime": "unit-cost-any-step",
-  "commit": "unit-cost-fix",
-  "commitMessage": "fix: unit cost step any for 3 decimal material prices",
+  "buildTime": "rack-map-occupancy",
+  "commit": "rack-map",
+  "commitMessage": "feat: rack map view — empty vs full by zone",
   "author": "Akif QGO",
   "environment": "production"
 }

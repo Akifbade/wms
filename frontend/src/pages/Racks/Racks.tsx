@@ -4,7 +4,6 @@ import {
   PlusIcon,
   QrCodeIcon,
   CubeIcon,
-  ChartBarIcon,
   PencilIcon,
   XMarkIcon,
   PrinterIcon,
@@ -24,6 +23,7 @@ import { racksAPI } from '../../services/api';
 import CreateRackModal from '../../components/CreateRackModal';
 import EditRackModal from '../../components/EditRackModal';
 import BulkAddRackModal from '../../components/BulkAddRackModal';
+import { RackMapView } from './RackMapView';
 import QRCode from 'qrcode';
 
 // Shipment Box Card Component (to avoid hooks in loops)
@@ -154,7 +154,7 @@ export const Racks: React.FC = () => {
   const [selectedSection, setSelectedSection] = useState('all');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedZone, setSelectedZone] = useState('all'); // NEW: Zone filter
-  const [viewMode, setViewMode] = useState<'zones' | 'grid'>('zones'); // NEW: View toggle
+  const [viewMode, setViewMode] = useState<'map' | 'zones' | 'grid'>('map'); // map = empty/full overview
   const [expandedZones, setExpandedZones] = useState<Set<string>>(new Set()); // NEW: Track expanded zones
   const [racks, setRacks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -466,25 +466,40 @@ export const Racks: React.FC = () => {
             <h1 className="text-xl md:text-3xl font-bold text-gray-900">Racks</h1>
             <p className="text-sm text-gray-600 mt-0.5 hidden md:block">Monitor and manage warehouse storage racks</p>
           </div>
-          {/* View Toggle - Compact */}
-          <div className="flex items-center bg-gray-100 rounded-lg p-0.5">
+          {/* View Toggle: Map (empty/full) | Zones | Grid */}
+          <div className="flex items-center bg-slate-100 rounded-lg p-0.5 border border-slate-200">
             <button
-              onClick={() => setViewMode('zones')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === 'zones'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-gray-600 hover:text-gray-900'
+              type="button"
+              onClick={() => setViewMode('map')}
+              className={`px-2.5 md:px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-colors ${viewMode === 'map'
+                ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
                 }`}
+              title="Map — empty vs full"
             >
-              🏢
+              Map
             </button>
             <button
-              onClick={() => setViewMode('grid')}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${viewMode === 'grid'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-gray-600 hover:text-gray-900'
+              type="button"
+              onClick={() => setViewMode('zones')}
+              className={`px-2.5 md:px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-colors ${viewMode === 'zones'
+                ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
                 }`}
+              title="Zones"
             >
-              📦
+              Zones
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`px-2.5 md:px-3 py-1.5 rounded-md text-xs md:text-sm font-medium transition-colors ${viewMode === 'grid'
+                ? 'bg-white text-slate-900 shadow-sm border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+              title="Grid cards"
+            >
+              Cards
             </button>
           </div>
         </div>
@@ -529,54 +544,43 @@ export const Racks: React.FC = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Total</p>
-                  <p className="text-xl md:text-3xl font-bold text-gray-900 mt-1 md:mt-2">{racks.length}</p>
-                </div>
-                <CubeIcon className="h-6 w-6 md:h-10 md:w-10 text-primary-500" />
-              </div>
+          {(() => {
+            const emptyRacks = racks.filter((r: any) => (r.capacityUsed || 0) <= 0).length;
+            const fullRacks = racks.filter((r: any) => {
+              const t = r.capacityTotal || 0;
+              const u = r.capacityUsed || 0;
+              return t > 0 && u >= t;
+            }).length;
+            const partialRacks = Math.max(0, racks.length - emptyRacks - fullRacks);
+            const boxTotal = racks.reduce((sum: number, r: any) => sum + (r.capacityTotal || 0), 0);
+            const boxUsed = racks.reduce((sum: number, r: any) => sum + (r.capacityUsed || 0), 0);
+            return (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <p className="text-xs font-medium text-slate-500">Total racks</p>
+              <p className="text-xl md:text-2xl font-bold text-slate-900 mt-1 tabular-nums">{racks.length}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Capacity</p>
-                  <p className="text-xl md:text-3xl font-bold text-gray-900 mt-1 md:mt-2">
-                    {racks.reduce((sum: number, r: any) => sum + r.capacityTotal, 0)}
-                  </p>
-                </div>
-                <ChartBarIcon className="h-6 w-6 md:h-10 md:w-10 text-blue-500" />
-              </div>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+              <p className="text-xs font-medium text-slate-500">Empty racks</p>
+              <p className="text-xl md:text-2xl font-bold text-slate-800 mt-1 tabular-nums">{emptyRacks}</p>
+              <p className="text-[11px] text-slate-500 mt-0.5">{racks.length ? Math.round((emptyRacks / racks.length) * 100) : 0}% free</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Occupied</p>
-                  <p className="text-xl md:text-3xl font-bold text-gray-900 mt-1 md:mt-2">
-                    {racks.reduce((sum: number, r: any) => sum + r.capacityUsed, 0)}
-                  </p>
-                </div>
-                <div className="text-green-600 text-xs md:text-sm font-medium">
-                  {racks.length > 0 ? Math.round((racks.reduce((sum: number, r: any) => sum + r.capacityUsed, 0) / racks.reduce((sum: number, r: any) => sum + r.capacityTotal, 0)) * 100) : 0}%
-                </div>
-              </div>
+            <div className="bg-white rounded-xl shadow-sm border border-emerald-200 p-4">
+              <p className="text-xs font-medium text-emerald-700">Partial (in use)</p>
+              <p className="text-xl md:text-2xl font-bold text-emerald-900 mt-1 tabular-nums">{partialRacks}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 md:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs md:text-sm font-medium text-gray-500">Available</p>
-                  <p className="text-xl md:text-3xl font-bold text-gray-900 mt-1 md:mt-2">
-                    {racks.reduce((sum: number, r: any) => sum + (r.capacityTotal - r.capacityUsed), 0)}
-                  </p>
-                </div>
-                <div className="text-blue-600 text-xs md:text-sm font-medium">
-                  {racks.length > 0 ? Math.round((racks.reduce((sum: number, r: any) => sum + (r.capacityTotal - r.capacityUsed), 0) / racks.reduce((sum: number, r: any) => sum + r.capacityTotal, 0)) * 100) : 0}%
-                </div>
-              </div>
+            <div className="bg-white rounded-xl shadow-sm border border-rose-200 p-4">
+              <p className="text-xs font-medium text-rose-700">Full racks</p>
+              <p className="text-xl md:text-2xl font-bold text-rose-900 mt-1 tabular-nums">{fullRacks}</p>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 col-span-2 md:col-span-1">
+              <p className="text-xs font-medium text-slate-500">Boxes used</p>
+              <p className="text-xl md:text-2xl font-bold text-slate-900 mt-1 tabular-nums">{boxUsed}<span className="text-base font-semibold text-slate-400">/{boxTotal}</span></p>
+              <p className="text-[11px] text-slate-500 mt-0.5">{boxTotal ? Math.round((boxUsed / boxTotal) * 100) : 0}% capacity</p>
             </div>
           </div>
+            );
+          })()}
         </>
       )}
 
@@ -694,8 +698,10 @@ export const Racks: React.FC = () => {
         </div>
       </div>
 
-      {/* Zone View or Grid View */}
-      {viewMode === 'zones' ? (
+      {/* Map | Zone | Grid */}
+      {viewMode === 'map' ? (
+        <RackMapView racks={filteredRacks} onRackClick={handleRackClick} />
+      ) : viewMode === 'zones' ? (
         /* Zone Accordion View */
         <div className="space-y-4">
           {Object.keys(racksByZone).sort((a, b) => {
