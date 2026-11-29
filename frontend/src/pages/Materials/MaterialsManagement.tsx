@@ -877,7 +877,7 @@ const MaterialsManagement = () => {
                   <label className="block text-sm font-medium mb-1">Unit Cost (KWD)</label>
                   <input
                     type="number"
-                    step="0.001"
+                    step="any"
                     min="0"
                     value={materialForm.unitCost === 0 ? '' : materialForm.unitCost}
                     onChange={(e) => setMaterialForm({
@@ -1081,11 +1081,19 @@ const MaterialsManagement = () => {
                       type="number"
                       required
                       min="0"
-                      step="0.001"
-                      value={stockForm.unitCost}
-                      onChange={(e) => setStockForm({ ...stockForm, unitCost: parseFloat(e.target.value) || 0 })}
+                      step="any"
+                      inputMode="decimal"
+                      value={stockForm.unitCost === 0 ? '' : stockForm.unitCost}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        setStockForm({
+                          ...stockForm,
+                          unitCost: raw === '' ? 0 : Number(raw),
+                        });
+                      }}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      title="3 decimal places allowed (e.g. 0.195)"
+                      placeholder="e.g. 0.195"
+                      title="Any decimals allowed (e.g. 0.195)"
                     />
                   </div>
                 </div>
@@ -1288,7 +1296,7 @@ const MaterialsManagement = () => {
                   <input
                     type="number"
                     min={0}
-                    step="0.001"
+                    step="any"
                     required
                     value={editPurchaseForm.unitCost}
                     onChange={(e) => setEditPurchaseForm({ ...editPurchaseForm, unitCost: parseFloat(e.target.value) || 0 })}

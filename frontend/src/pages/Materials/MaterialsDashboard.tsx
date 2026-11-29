@@ -811,11 +811,19 @@ const MaterialsDashboard: React.FC = () => {
                                                         type="number"
                                                         required
                                                         min="0"
-                                                        step="0.001"
-                                                        value={purchaseForm.unitCost}
-                                                        onChange={(e) => setPurchaseForm({ ...purchaseForm, unitCost: parseFloat(e.target.value) || 0 })}
+                                                        step="any"
+                                                        inputMode="decimal"
+                                                        value={purchaseForm.unitCost === 0 ? '' : purchaseForm.unitCost}
+                                                        onChange={(e) => {
+                                                            const raw = e.target.value;
+                                                            setPurchaseForm({
+                                                                ...purchaseForm,
+                                                                unitCost: raw === '' ? 0 : Number(raw),
+                                                            });
+                                                        }}
                                                         className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                                        title="3 decimal places allowed (e.g. 0.195)"
+                                                        placeholder="e.g. 0.195"
+                                                        title="Any decimals allowed (e.g. 0.195)"
                                                     />
                                                 </div>
                                             </div>

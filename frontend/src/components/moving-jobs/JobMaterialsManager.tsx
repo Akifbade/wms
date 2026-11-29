@@ -882,7 +882,7 @@ const JobMaterialsManager: React.FC<JobMaterialsManagerProps> = ({ jobId, jobSta
                     type="number"
                     required
                     min="0"
-                    step="0.001"
+                    step="any"
                     value={editForm.unitCost}
                     onChange={(e) => setEditForm({ ...editForm, unitCost: parseFloat(e.target.value) || 0 })}
                     className="w-full border border-slate-200 rounded px-3 py-2"
